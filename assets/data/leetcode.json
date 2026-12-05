@@ -3,20 +3,20 @@
   "profile": "https://leetcode.com/u/ralphchr/",
   "source": "https://leetcard.jacoblin.cool/ralphchr?animation=false",
   "updated": "2026-12-05",
-  "solved": 183,
+  "solved": 186,
   "ranking": 980077,
   "difficulties": {
     "easy": {
-      "solved": 136,
+      "solved": 139,
       "available": 978
     },
     "medium": {
       "solved": 43,
-      "available": 2155
+      "available": 2158
     },
     "hard": {
       "solved": 4,
-      "available": 996
+      "available": 997
     }
   }
 }
