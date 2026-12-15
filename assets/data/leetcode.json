@@ -2,21 +2,21 @@
   "username": "ralphchr",
   "profile": "https://leetcode.com/u/ralphchr/",
   "source": "https://leetcard.jacoblin.cool/ralphchr?animation=false",
-  "updated": "2026-12-14",
-  "solved": 205,
-  "ranking": 867265,
+  "updated": "2026-12-15",
+  "solved": 206,
+  "ranking": 867729,
   "difficulties": {
     "easy": {
       "solved": 155,
       "available": 980
     },
     "medium": {
-      "solved": 46,
+      "solved": 47,
       "available": 2162
     },
     "hard": {
       "solved": 4,
-      "available": 1000
+      "available": 1001
     }
   }
 }
