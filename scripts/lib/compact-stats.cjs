@@ -1,137 +1,125 @@
+// Four linked stat sheets and the contribution chart, redrawn by the stats workflow. No pictures in these:
+// the workflow commits them every 12 hours, so they stay small.
 const fs=require('node:fs');
 const path=require('node:path');
-const {SVG}=require('./svg.cjs');
-const {weekly}=require('./stats.cjs');
+const {SVG,C,n,CYCLE,TEAR}=require('./svg.cjs');
 const root=path.resolve(__dirname,'../..');
-const C={ink:'#09090F',paper:'#F0E9DD',silver:'#C5C6D0',cyan:'#8EBBEE',purple:'#8B5CF6',red:'#EF7583'};
 const read=name=>JSON.parse(fs.readFileSync(root+'/assets/data/'+name+'.json','utf8'));
-function text(s,t,x,y,size=16,font='mono',color=C.silver,align='start'){s.add(s.text(String(t),x,y,size,font,color,0,false,align));}
-function card(service,desc){
-  const s=new SVG(288,260,service+' / public statistics',desc);
-  const names={github:'GitHub',leetcode:'LeetCode',hackerrank:'HackerRank',monkeytype:'Monkeytype'};
-  s.add('<defs><pattern id="plate-grid" width="32" height="32" patternUnits="userSpaceOnUse"><path d="M32 0H0V32" fill="none" stroke="#8EBBEE" stroke-opacity=".035"/></pattern></defs><path d="M.5 .5H287.5V243L271 259.5H.5Z" fill="#09090F" stroke="none"/><path d="M1 1H287V242L270 259H1Z" fill="url(#plate-grid)"/>');
-  text(s,names[service],16,29,18,'display',C.paper);
-  s.add('<path d="M16 42H272" stroke="#C5C6D0" stroke-opacity=".14"/><path d="M16 42h32" stroke="#8EBBEE"/>');
+
+// Monday-Sunday streaks; an unfinished current week has a grace period.
+function weekly(data){
+  const weeks=new Map();
+  for(const d of data.days){const date=new Date(d.date+'T00:00:00Z');date.setUTCDate(date.getUTCDate()-(date.getUTCDay()+6)%7);const monday=date.toISOString().slice(0,10);weeks.set(monday,(weeks.get(monday)||0)+d.count);}
+  const values=[...weeks.values()];
+  let longest=0,run=0;
+  for(const v of values){run=v>0?run+1:0;longest=Math.max(longest,run);}
+  let index=values.length-1,current=0;
+  if(values[index]===0)index--;
+  for(;index>=0&&values[index]>0;index--)current++;
+  return {current,longest};
+}
+
+// A paper sheet on the cyan plate, with the headline number printed slightly off register.
+function card(name,desc,animated,delay){
+  const s=new SVG(400,300,name+' / public statistics',desc,animated);
+  s.add(s.sheet(4,4,388,289),s.text(name.toUpperCase(),28,54,40,{font:'display',color:C.redDeep,max:340}),`<path d="M29 68l70-3" stroke="${C.pink}" stroke-width="7" stroke-linecap="round"/>`);
+  s.say=(t,x,y,size=15,options={})=>s.add(s.text(t,x,y,size,{color:C.soft,max:346,...options}));
+  s.big=(value,unit)=>{
+    const number=(color,x)=>s.text(value,x,146,80,{font:'display',color,max:260});
+    const plate=(color,dx)=>`<g transform="translate(${dx} 0)">${number(color,28)}${s.jumps('translate',[[0,`${dx} 0`],[TEAR+delay,`${dx*4} 0`],[TEAR+delay+.1,`${-dx*3} 0`],[TEAR+delay+.22,`${dx} 0`]],CYCLE)}</g>`;
+    s.add(plate(C.plate,-3),plate(C.pink,3),number(C.ink,28),s.text(unit,44+s.measure(value,80,'display'),144,20,{font:'bold',color:C.redDeep,max:120}));
+  };
   return s;
 }
-function stamp(s,date){text(s,'as of '+date+' UTC',16,244,12);return s.finish();}
-// Phone cards use a wide, shallow composition at the full README width.
-// Intrinsic SVG dimensions, rather than CSS, control the linked images in GitHub.
-function phoneCard(service,desc){
-  const s=new SVG(600,230,service+' / public statistics',desc);
-  text(s,service,32,31,23,'display',C.paper);
-  s.add('<path d="M32 44H568M244 65V211" stroke="#C5C6D0" stroke-opacity=".14"/><path d="M32 44h42" stroke="#8EBBEE"/>');
-  return s;
-}
-function phoneStamp(s,date){text(s,'as of '+date+' UTC',32,211,14);return s.finish();}
-function consistency(m,a){
+const stamp=(s,date)=>{s.say('As of '+date+' UTC',28,278,12);return s.finish();};
+
+function consistency(animated){
   const data=read('github'),week=weekly(data),days=data.days.slice(-31);
-  const total=data.days.reduce((n,d)=>n+d.count,0),recent=days.reduce((n,d)=>n+d.count,0);
-  if(m){
-    const s=phoneCard('GitHub',`${total} calendar-window contributions; ${recent} in 31 days. ${week.current} week streak, ${week.longest} week best.`);
-    text(s,total,32,113,56,'display',C.paper);
-    text(s,'CONTRIBUTIONS',32,146,17,'mono',C.cyan);text(s,'CALENDAR WINDOW',32,173,15);
-    const peak=Math.max(1,...days.map(d=>d.count));
-    days.forEach((d,i)=>{const h=Math.max(2,d.count/peak*67);s.add(`<rect x="${264+i*9.8}" y="${141-h}" width="6.4" height="${h}" fill="${d.count===peak?C.purple:C.cyan}" fill-opacity="${d.count?.9:.18}"><title>${d.date}: ${d.count}</title></rect>`);});
-    text(s,recent+' in 31 days',264,174,21,'mono',C.cyan);
-    text(s,week.current+'W streak / '+week.longest+'W best',264,206,19);
-    if(a)s.add(`<rect x="264" y="146" width="9" height="2" fill="${C.cyan}"><animate attributeName="x" values="264;560;264" calcMode="discrete" dur="3s" repeatCount="indefinite"/></rect>`);
-    return phoneStamp(s,data.through);
-  }
-  const s=card('github',`${total} contributions during ${data.days[0].date} to ${data.through}. ${recent} in the last 31 days. Current weekly streak ${week.current}, best ${week.longest} within this window.`);
-  text(s,total,16,85,48,'display',C.paper);
-  text(s,'contributions / calendar',16,111,14);
-  const peak=Math.max(1,...days.map(d=>d.count));
-  days.forEach((d,i)=>{const h=Math.max(2,d.count/peak*55);s.add(`<rect x="${16+i*8.2}" y="${180-h}" width="5.6" height="${h}" fill="${d.count===peak?C.purple:C.cyan}" fill-opacity="${d.count?.9:.18}"><title>${d.date}: ${d.count}</title></rect>`);});
-  text(s,recent+' in 31D',16,204,14,'mono',C.cyan);
-  text(s,week.current+'W streak / '+week.longest+'W best',16,225,14);
-  if(a)s.add(`<rect x="16" y="184" width="8" height="2" fill="${C.cyan}"><animate attributeName="x" values="16;265;16" calcMode="discrete" dur="3s" repeatCount="indefinite"/></rect>`);
+  const total=data.days.reduce((sum,d)=>sum+d.count,0),recent=days.reduce((sum,d)=>sum+d.count,0),peak=Math.max(1,...days.map(d=>d.count));
+  const s=card('GitHub',`${total} contributions from ${data.days[0].date} to ${data.through}. ${recent} in the last 31 days. Current weekly streak ${week.current}, best ${week.longest} within this window.`,animated,0);
+  s.big(String(total),'total');
+  s.say('Contributions / calendar',28,170);
+  days.forEach((d,i)=>{
+    const h=Math.max(3,d.count/peak*38),top=d.count===peak;
+    s.add(`<rect x="${28+i*11}" y="${n(218-h)}" width="8" height="${n(h)}" rx="2" fill="${top?C.button:C.ink}" fill-opacity="${d.count?1:.2}"><title>${d.date}: ${d.count}</title>${top?s.anim('fill',`${C.button};${C.blue};${C.button}`,1.2):''}</rect>`);
+  });
+  s.say(recent+' in 31 days',28,240,15,{color:C.ink});
+  s.say(`${week.current}W streak · ${week.longest}W best`,28,260,15,{color:C.ink});
   return stamp(s,data.through);
 }
-function leetcode(m,a){
-  const data=read('leetcode'),desc=`${data.solved} solved; rank ${data.ranking}. Difficulty bars show the share of solved problems, not completion of the full problem set.`;
-  if(m){
-    const s=phoneCard('LeetCode',desc);
-    text(s,data.solved,32,113,56,'display',C.paper);text(s,'SOLVED',32,146,17,'mono',C.cyan);
-    text(s,'rank #'+data.ranking.toLocaleString('en-US'),32,173,14);
-    Object.entries(data.difficulties).forEach(([name,d],i)=>{
-      const y=87+i*48,color=[C.cyan,C.purple,C.red][i],x=354+158*d.solved/Math.max(1,data.solved);
-      text(s,name[0].toUpperCase()+name.slice(1),264,y,19,'mono',color);
-      s.add(`<path d="M354 ${y-6}H512" stroke="${color}" stroke-opacity=".18"/><path d="M354 ${y-6}H${x}" stroke="${color}" stroke-width="2"/><path d="M${x} ${y-10}l4 4-4 4-4-4Z" fill="${color}"/>`);
-      text(s,d.solved,568,y,22,'mono',C.paper,'end');
-    });
-    if(a)s.add(`<rect x="220" y="133" width="3" height="17" fill="${C.purple}"><animate attributeName="visibility" values="visible;hidden;visible" calcMode="discrete" dur="2s" repeatCount="indefinite"/></rect>`);
-    return phoneStamp(s,data.updated);
-  }
-  const s=card('leetcode',desc);
-  text(s,data.solved,16,85,48,'display',C.paper);text(s,'solved',272,83,18,'mono',C.silver,'end');
+
+function leetcode(animated){
+  const data=read('leetcode');
+  const s=card('LeetCode',`${data.solved} solved; rank ${data.ranking}. Difficulty bars show the share of solved problems, not completion of the full problem set.`,animated,.2);
+  s.big(String(data.solved),'solved');
   Object.entries(data.difficulties).forEach(([name,d],i)=>{
-    const y=127+i*30,color=[C.cyan,C.purple,C.red][i];
-    text(s,name[0].toUpperCase()+name.slice(1),16,y,14,'mono',color);
-    const valueX=94+140*d.solved/Math.max(1,data.solved);
-    s.add(`<path d="M94 ${y-5}H234" stroke="${color}" stroke-opacity=".18"/><path d="M94 ${y-5}H${valueX}" stroke="${color}" stroke-width="2"/><path d="M${valueX} ${y-9}l4 4-4 4-4-4Z" fill="${color}"/>`);
-    text(s,d.solved,272,y,16,'mono',C.paper,'end');
+    const y=180+i*27,width=Math.max(6,176*d.solved/Math.max(1,data.solved)),color=[C.teal,C.blue,C.button][i];
+    s.say(name[0].toUpperCase()+name.slice(1),28,y,15,{color:C.ink,max:100});
+    s.add(`<rect x="134" y="${y-12}" width="176" height="12" rx="6" fill="${C.ink}" opacity=".1"/><rect x="134" y="${y-12}" width="${n(width)}" height="12" rx="6" fill="${color}">${s.anim('width',`6;${n(width)};${n(width)}`,6,{begin:i*.2,keyTimes:'0;.18;1',mode:'linear'})}</rect>`);
+    s.add(s.text(String(d.solved),366,y+1,28,{font:'display',align:'end'}));
   });
-  text(s,'rank #'+data.ranking.toLocaleString('en-US'),16,220,14);
-  if(a)for(let i=0;i<3;i++)s.add(`<rect x="${235+i*13}" y="64" width="5" height="5" fill="${C.purple}"><animate attributeName="visibility" values="visible;hidden;visible" calcMode="discrete" dur="2s" begin="${i*.2}s" repeatCount="indefinite"/></rect>`);
+  s.say('Rank #'+data.ranking.toLocaleString('en-US'),366,260,14,{align:'end'});
   return stamp(s,data.updated);
 }
-function hackerrank(m,a){
-  const data=read('hackerrank'),desc=data.tracks.map(t=>`${t.name}: ${t.solved} solved; rank ${t.rank}`).join('. ')+'. Track totals are not summed.';
-  if(m){
-    const s=phoneCard('HackerRank',desc);
-    text(s,data.tracks.length,32,113,56,'display',C.paper);text(s,'TRACKS',32,146,17,'mono',C.cyan);text(s,'SOLVED / TRACK',32,173,15);
-    data.tracks.slice(0,3).forEach((t,i)=>{
-      const y=87+i*48;
-      text(s,t.name,264,y,18,'mono',i===1?C.purple:C.cyan);text(s,t.solved,568,y,27,'display',C.paper,'end');
-      s.add(`<path d="M264 ${y+12}H568" stroke="#C5C6D0" stroke-opacity=".1"/>`);
-    });
-    if(a)s.add('<path d="M541 209h24m-6-6 6 6-6 6" fill="none" stroke="#8EBBEE"><animateTransform attributeName="transform" type="translate" values="0 0;2 0;0 0" calcMode="discrete" dur="2s" repeatCount="indefinite"/></path>');
-    return phoneStamp(s,data.updated);
-  }
-  const s=card('hackerrank',desc);
-  text(s,data.tracks.length,16,85,48,'display',C.paper);text(s,'tracks',65,83,18);
-  data.tracks.slice(0,3).forEach((t,i)=>{
-    const y=129+i*31,color=i===1?C.purple:C.cyan;
-    text(s,t.name,16,y,15,'mono',color);text(s,t.solved,272,y,20,'display',C.paper,'end');
-    s.add(`<path d="M16 ${y+10}H272" stroke="#C5C6D0" stroke-opacity=".1"/>`);
+
+function hackerrank(animated){
+  const data=read('hackerrank');
+  const s=card('HackerRank',data.tracks.map(t=>`${t.name}: ${t.solved} solved; rank ${t.rank}`).join('. ')+'. Track totals are not summed.',animated,.4);
+  const shown=data.tracks.slice(0,4);
+  s.big(String(data.tracks.length),'tracks');
+  shown.forEach((t,i)=>{
+    const y=174+i*25,size=14.5;
+    if(animated)s.add(`<rect x="22" y="${y-18}" width="350" height="24" rx="8" fill="${C.plate}" opacity="0">${s.anim('opacity',shown.map((_,j)=>j===i?.28:0).join(';'),shown.length*.8)}</rect>`);
+    s.say(t.name,28,y,size,{color:C.ink,max:250});
+    const from=n(38+s.measure(t.name,size));
+    if(from<320)s.add(`<path d="M${from} ${y-3}H324" stroke="${C.ink}" stroke-opacity=".35" stroke-width="3" stroke-dasharray="1 7" stroke-linecap="round"/>`);
+    s.add(s.text(String(t.solved),366,y+1,27,{font:'display',align:'end'}));
   });
-  text(s,'challenges solved / track',16,222,13);
-  if(a)s.add('<path d="M256 211h16m-6-6 6 6-6 6" fill="none" stroke="#8EBBEE"><animateTransform attributeName="transform" type="translate" values="0 0;2 0;0 0" calcMode="discrete" dur="2s" repeatCount="indefinite"/></path>');
+  s.say('Solved per track',366,278,12,{align:'end'});
   return stamp(s,data.updated);
 }
-function monkeytype(m,a){
-  const data=read('monkeytype'),best=data.personalBests[0],other=data.personalBests[1];
-  const desc=data.personalBests.map(p=>`${p.seconds}s English personal best: ${p.wpm} WPM, ${p.accuracy}% accuracy`).join('. ')+`. ${data.completedTests} completed tests.`;
-  if(m){
-    const s=phoneCard('Monkeytype',desc);
-    text(s,best.wpm.toFixed(2),32,113,46,'display',C.paper);text(s,'WPM / '+best.seconds+'s PB',32,146,17,'mono',C.cyan);text(s,best.accuracy.toFixed(2)+'% accuracy',32,173,16);
-    if(other){text(s,other.seconds+'s PB',264,82,19,'mono',C.purple);text(s,other.wpm.toFixed(2)+' WPM',568,82,23,'display',C.paper,'end');text(s,other.accuracy.toFixed(2)+'% accuracy',264,115,19);}
-    text(s,data.completedTests+' completed tests',264,161,19);text(s,(data.timeTyping/60).toFixed(1)+' min typing',264,194,19);
-    if(a)s.add('<path d="M230 80v35" stroke="#8EBBEE" stroke-width="2"><animate attributeName="visibility" values="visible;hidden;visible" calcMode="discrete" dur=".8s" repeatCount="indefinite"/></path>');
-    return phoneStamp(s,data.updated);
+
+function monkeytype(animated){
+  const data=read('monkeytype'),[best,other]=data.personalBests;
+  const s=card('Monkeytype',data.personalBests.map(p=>`${p.seconds}s English personal best: ${p.wpm} WPM, ${p.accuracy}% accuracy`).join('. ')+`. ${data.completedTests} completed tests.`,animated,.6);
+  const wpm=best.wpm.toFixed(2);
+  s.big(wpm,'WPM');
+  if(animated)s.add(`<rect x="${n(52+s.measure(wpm,80,'display')+s.measure('WPM',20,'bold'))}" y="94" width="6" height="52" rx="3" fill="${C.button}">${s.anim('opacity','1;0',1)}</rect>`);
+  s.say(`${best.seconds}s best · ${best.accuracy.toFixed(2)}% accuracy`,28,176);
+  if(other){
+    s.add(`<rect x="24" y="190" width="346" height="44" rx="10" fill="${C.ink}"/>`);
+    s.say(`${other.seconds}s · ${other.accuracy.toFixed(2)}%`,38,217,14,{color:C.paper,max:180});
+    s.add(s.text(other.wpm.toFixed(2)+' WPM',356,222,28,{font:'display',color:C.plate,align:'end'}));
   }
-  const s=card('monkeytype',desc);
-  text(s,best.wpm.toFixed(2),16,85,43,'display',C.paper);text(s,'WPM',226,83,18,'mono',C.cyan);
-  text(s,best.seconds+'s PB / '+best.accuracy.toFixed(2)+'% acc',16,116,14);
-  if(other){text(s,other.seconds+'s PB',16,155,14,'mono',C.purple);text(s,other.wpm.toFixed(2)+' WPM',272,155,18,'display',C.paper,'end');text(s,other.accuracy.toFixed(2)+'% accuracy',16,179,14);}
-  text(s,data.completedTests+' tests / '+(data.timeTyping/60).toFixed(1)+' min',16,221,14);
-  if(a)s.add('<path d="M272 65v22" stroke="#8EBBEE" stroke-width="2"><animate attributeName="visibility" values="visible;hidden;visible" calcMode="discrete" dur=".8s" repeatCount="indefinite"/></path>');
+  s.say(`${data.completedTests} tests · ${(data.timeTyping/60).toFixed(1)} min typing`,28,258,15,{color:C.ink});
   return stamp(s,data.updated);
 }
-function activity(m,a){
-  const data=read('github'),days=data.days.slice(-31),w=m?600:1200,h=m?320:252,p=m?32:36;
-  const total=days.reduce((n,d)=>n+d.count,0),peak=Math.max(1,...days.map(d=>d.count));
-  const s=new SVG(w,h,'Contribution signal / last 31 days',`Daily GitHub contributions, ${days[0].date} to ${data.through}. ${total} contributions. Exact counts are in point titles.`);
-  s.add(`<rect width="${w}" height="${h}" fill="${C.ink}"/>`);
-  text(s,'CONTRIBUTION SIGNAL',p,30,16,'mono',C.cyan);text(s,total+' / 31D',w-p,30,16,'mono',C.silver,'end');
-  const left=p+22,right=w-p,top=62,bottom=h-58,max=Math.max(4,Math.ceil(peak/4)*4),points=days.map((d,i)=>[left+i*(right-left)/30,bottom-d.count/max*(bottom-top)]);
-  for(let i=0;i<=4;i++){const y=top+i*(bottom-top)/4;s.add(`<path d="M${left} ${y}H${right}" stroke="${C.cyan}" stroke-opacity=".1" stroke-dasharray="2 7"/>`);text(s,Math.round(max*(1-i/4)),left-10,y+4,12,'mono',C.silver,'end');}
-  const d=points.map(([x,y],i)=>(i?'L':'M')+x.toFixed(2)+' '+y.toFixed(2)).join(' ');
-  s.add(`<path d="${d}L${right} ${bottom}H${left}Z" fill="${C.purple}" fill-opacity=".1"/><path d="${d}" fill="none" stroke="${C.cyan}" stroke-width="2"/>`);
-  points.forEach(([x,y],i)=>{s.add(`<circle cx="${x}" cy="${y}" r="2.4" fill="${C.purple}"><title>${days[i].date}: ${days[i].count} contributions</title></circle>`);if(i%10===0)text(s,days[i].date.slice(5),x,bottom+22,14,'mono',C.silver,i===30?'end':'start');});
-  if(a)s.add(`<path d="${d}" pathLength="100" stroke-dasharray="4 96" fill="none" stroke="${C.paper}" stroke-width="2"><animate attributeName="stroke-dashoffset" from="100" to="-100" dur="14s" repeatCount="indefinite"/></path>`);
-  text(s,days[0].date+' -> '+data.through,p,h-12,12);
+
+// The chart is printed on ink, in the site's red with cyan points.
+function activity(mobile,animated){
+  const data=read('github'),days=data.days.slice(-31),w=mobile?600:1200,h=mobile?400:340,p=mobile?30:44,size=mobile?19:15;
+  const total=days.reduce((sum,d)=>sum+d.count,0),peak=Math.max(1,...days.map(d=>d.count)),faint='#b4b0bc';
+  const s=new SVG(w,h,'Contribution signal / last 31 days',`Daily GitHub contributions, ${days[0].date} to ${data.through}. ${total} contributions. Exact counts are in point titles.`,animated);
+  s.add(s.sheet(4,4,w-12,h-11,{ink:true}));
+  const head=(color,dx)=>s.text('LAST 31 DAYS',p+dx,62,mobile?44:48,{font:'display',color});
+  s.add(head(C.plate,-3),head(C.pink,3),head(C.paper,0));
+  s.add(s.text(total+' contributions',mobile?p:w-p-8,mobile?94:58,mobile?20:21,{font:'bold',color:C.plate,align:mobile?'start':'end'}));
+  const left=p+(mobile?52:44),right=w-p-14,top=mobile?148:106,bottom=h-84,max=Math.max(4,Math.ceil(peak/4)*4);
+  const points=days.map((d,i)=>[n(left+i*(right-left)/30),n(bottom-d.count/max*(bottom-top))]);
+  for(let i=0;i<=4;i++){
+    const y=top+i*(bottom-top)/4;
+    s.add(`<path d="M${left} ${y}H${right}" stroke="${C.paper}" stroke-opacity=".14" stroke-dasharray="2 8" stroke-width="2"/>`,s.text(String(Math.round(max*(1-i/4))),left-12,y+6,size,{color:faint,align:'end'}));
+  }
+  const trace=points.map(([x,y],i)=>(i?'L':'M')+x+' '+y).join(' ');
+  s.add(`<path d="${trace}L${right} ${bottom}H${left}Z" fill="${C.button}" opacity=".35"/><path d="${trace}" fill="none" stroke="${C.red}" stroke-width="4" stroke-linejoin="round"/>`);
+  points.forEach(([x,y],i)=>s.add(`<circle cx="${x}" cy="${y}" r="${mobile?3.5:4.5}" fill="${C.ink}" stroke="${C.plate}" stroke-width="2.5"><title>${days[i].date}: ${days[i].count} contributions</title></circle>`));
+  if(animated)s.add(`<circle r="9" fill="${C.paper}" stroke="${C.pink}" stroke-width="4" cx="${points[0][0]}" cy="${points[0][1]}">${s.anim('cx',points.map(q=>q[0]).join(';'),7.75)}${s.anim('cy',points.map(q=>q[1]).join(';'),7.75)}</circle>`);
+  // The busiest day gets a starburst beside its point.
+  const at=days.findIndex(d=>d.count===peak),[px]=points[at],bx=n(px+(px>w/2?-52:52)),by=top+4;
+  const star=Array.from({length:24},(_,i)=>{const r=i%2?24:36,a=i*Math.PI/12;return `${n(bx+r*Math.cos(a))},${n(by+r*Math.sin(a))}`;}).join(' ');
+  s.add(`<g><polygon points="${star}" fill="${C.lime}"/>${s.text(String(peak),bx,by+10,30,{font:'display',align:'middle'})}${s.move('rotate',`0 ${bx} ${by};7 ${bx} ${by};-5 ${bx} ${by}`,1.5)}</g>`);
+  for(let i=0;i<31;i+=10)s.add(s.text(days[i].date.slice(5),points[i][0],bottom+32,size,{color:faint,align:i===30?'end':i?'middle':'start'}));
+  s.add(s.text(days[0].date+' to '+data.through,p,h-30,size-1,{color:faint}));
   return s.finish();
 }
 module.exports={consistency,activity,leetcode,hackerrank,monkeytype};
