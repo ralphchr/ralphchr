@@ -9,7 +9,7 @@
       "type": "problem-solving",
       "solved": 28,
       "available": 563,
-      "rank": 388057
+      "rank": 388075
     },
     {
       "name": "C++",
@@ -23,14 +23,14 @@
       "type": "python",
       "solved": 35,
       "available": 115,
-      "rank": 254200
+      "rank": 254211
     },
     {
       "name": "C",
       "type": "c",
       "solved": 16,
       "available": 25,
-      "rank": 202960
+      "rank": 202970
     }
   ]
 }
