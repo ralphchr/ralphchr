@@ -2,14 +2,14 @@
   "username": "ralphchr",
   "profile": "https://www.hackerrank.com/profile/ralphchr",
   "source": "https://www.hackerrank.com/rest/hackers/ralphchr/badges",
-  "updated": "2026-12-28",
+  "updated": "2026-12-29",
   "tracks": [
     {
       "name": "Problem Solving",
       "type": "problem-solving",
       "solved": 28,
       "available": 563,
-      "rank": 388167
+      "rank": 388178
     },
     {
       "name": "C++",
@@ -23,14 +23,14 @@
       "type": "python",
       "solved": 35,
       "available": 115,
-      "rank": 254357
+      "rank": 254383
     },
     {
       "name": "C",
       "type": "c",
       "solved": 16,
       "available": 25,
-      "rank": 203096
+      "rank": 203114
     }
   ]
 }
