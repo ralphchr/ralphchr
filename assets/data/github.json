@@ -1820,23 +1820,23 @@
     },
     {
       "date": "2026-12-26",
-      "count": 198,
+      "count": 205,
       "level": 3
     },
     {
       "date": "2026-12-27",
-      "count": 42,
+      "count": 60,
       "level": 1
     },
     {
       "date": "2026-12-28",
-      "count": 0,
-      "level": 0
+      "count": 3,
+      "level": 1
     },
     {
       "date": "2026-12-29",
-      "count": 0,
-      "level": 0
+      "count": 102,
+      "level": 2
     }
   ]
 }
