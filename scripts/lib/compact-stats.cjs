@@ -19,15 +19,15 @@ function weekly(data){
   return {current,longest};
 }
 
-// A violet sheet on the cyan plate, with the headline number printed slightly off register.
+// A navy sheet on the cyan plate, with the headline number printed slightly off register.
 function card(name,desc,animated,delay){
   const s=new SVG(400,300,name+' / public statistics',desc,animated);
-  s.add(s.sheet(4,4,388,289),s.text(name.toUpperCase(),28,54,40,{font:'display',color:C.head,max:340}),`<path d="M29 68l70-3" stroke="${C.pink}" stroke-width="7" stroke-linecap="round"/>`);
+  s.add(s.sheet(4,4,388,289),s.text(name.toUpperCase(),28,54,40,{font:'display',color:C.head,max:340}),`<path d="M29 68l70-3" stroke="${C.echo}" stroke-width="7" stroke-linecap="round"/>`);
   s.say=(t,x,y,size=15,options={})=>s.add(s.text(t,x,y,size,{color:C.soft,max:346,...options}));
   s.big=(value,unit)=>{
     const number=(color,x)=>s.text(value,x,146,80,{font:'display',color,max:260});
     const plate=(color,dx)=>`<g transform="translate(${dx} 0)">${number(color,28)}${s.jumps('translate',[[0,`${dx} 0`],[TEAR+delay,`${dx*4} 0`],[TEAR+delay+.1,`${-dx*3} 0`],[TEAR+delay+.22,`${dx} 0`]],CYCLE)}</g>`;
-    s.add(plate(C.plate,-3),plate(C.pink,3),number(C.paper,28),s.text(unit,44+s.measure(value,80,'display'),144,20,{font:'bold',color:C.head,max:120}));
+    s.add(plate(C.plate,-3),plate(C.echo,3),number(C.paper,28),s.text(unit,44+s.measure(value,80,'display'),144,20,{font:'bold',color:C.head,max:120}));
   };
   return s;
 }
@@ -41,7 +41,7 @@ function consistency(animated){
   s.say('Contributions / calendar',28,170);
   days.forEach((d,i)=>{
     const h=Math.max(3,d.count/peak*38),top=d.count===peak;
-    s.add(`<rect x="${28+i*11}" y="${n(218-h)}" width="8" height="${n(h)}" rx="2" fill="${top?C.accent:C.paper}" fill-opacity="${d.count?1:.2}"><title>${d.date}: ${d.count}</title>${top?s.anim('fill',`${C.accent};${C.blue};${C.accent}`,1.2):''}</rect>`);
+    s.add(`<rect x="${28+i*11}" y="${n(218-h)}" width="8" height="${n(h)}" rx="2" fill="${top?C.accent:C.paper}" fill-opacity="${d.count?1:.2}"><title>${d.date}: ${d.count}</title>${top?s.anim('fill',`${C.accent};${C.plate};${C.accent}`,1.2):''}</rect>`);
   });
   s.say(recent+' in 31 days',28,240,15,{color:C.paper});
   s.say(`${week.current}W streak · ${week.longest}W best`,28,260,15,{color:C.paper});
@@ -53,7 +53,7 @@ function leetcode(animated){
   const s=card('LeetCode',`${data.solved} solved; rank ${data.ranking}. Difficulty bars show the share of solved problems, not completion of the full problem set.`,animated,.2);
   s.big(String(data.solved),'solved');
   Object.entries(data.difficulties).forEach(([name,d],i)=>{
-    const y=180+i*27,width=Math.max(6,176*d.solved/Math.max(1,data.solved)),color=[C.teal,C.blue,C.accent][i];
+    const y=180+i*27,width=Math.max(6,176*d.solved/Math.max(1,data.solved)),color=[C.teal,C.blue,C.warm][i];
     s.say(name[0].toUpperCase()+name.slice(1),28,y,15,{color:C.paper,max:100});
     s.add(`<rect x="134" y="${y-12}" width="176" height="12" rx="6" fill="${C.paper}" opacity=".14"/><rect x="134" y="${y-12}" width="${n(width)}" height="12" rx="6" fill="${color}">${s.anim('width',`6;${n(width)};${n(width)}`,6,{begin:i*.2,keyTimes:'0;.18;1',mode:'linear'})}</rect>`);
     s.add(s.text(String(d.solved),366,y+1,28,{font:'display',align:'end'}));
@@ -95,14 +95,14 @@ function monkeytype(animated){
   return stamp(s,data.updated);
 }
 
-// The chart is printed on a violet sheet, in pink with cyan points.
+// The chart is printed on a navy sheet, in blue with cyan points.
 function activity(mobile,animated){
   const data=read('github'),days=data.days.slice(-31),w=mobile?600:1200,h=mobile?400:340,p=mobile?30:44,size=mobile?19:15;
   const total=days.reduce((sum,d)=>sum+d.count,0),peak=Math.max(1,...days.map(d=>d.count)),faint=C.soft;
   const s=new SVG(w,h,'Contribution signal / last 31 days',`Daily GitHub contributions, ${days[0].date} to ${data.through}. ${total} contributions. Exact counts are in point titles.`,animated);
   s.add(s.sheet(4,4,w-12,h-11));
   const head=(color,dx)=>s.text('LAST 31 DAYS',p+dx,62,mobile?44:48,{font:'display',color});
-  s.add(head(C.plate,-3),head(C.pink,3),head(C.paper,0));
+  s.add(head(C.plate,-3),head(C.echo,3),head(C.paper,0));
   s.add(s.text(total+' contributions',mobile?p:w-p-8,mobile?94:58,mobile?20:21,{font:'bold',color:C.plate,align:mobile?'start':'end'}));
   const left=p+(mobile?52:44),right=w-p-14,top=mobile?148:106,bottom=h-84,max=Math.max(4,Math.ceil(peak/4)*4);
   const points=days.map((d,i)=>[n(left+i*(right-left)/30),n(bottom-d.count/max*(bottom-top))]);
@@ -113,7 +113,7 @@ function activity(mobile,animated){
   const trace=points.map(([x,y],i)=>(i?'L':'M')+x+' '+y).join(' ');
   s.add(`<path d="${trace}L${right} ${bottom}H${left}Z" fill="${C.accent}" opacity=".28"/><path d="${trace}" fill="none" stroke="${C.accent}" stroke-width="4" stroke-linejoin="round"/>`);
   points.forEach(([x,y],i)=>s.add(`<circle cx="${x}" cy="${y}" r="${mobile?3.5:4.5}" fill="${C.ink}" stroke="${C.plate}" stroke-width="2.5"><title>${days[i].date}: ${days[i].count} contributions</title></circle>`));
-  if(animated)s.add(`<circle r="9" fill="${C.paper}" stroke="${C.pink}" stroke-width="4" cx="${points[0][0]}" cy="${points[0][1]}">${s.anim('cx',points.map(q=>q[0]).join(';'),7.75)}${s.anim('cy',points.map(q=>q[1]).join(';'),7.75)}</circle>`);
+  if(animated)s.add(`<circle r="9" fill="${C.paper}" stroke="${C.echo}" stroke-width="4" cx="${points[0][0]}" cy="${points[0][1]}">${s.anim('cx',points.map(q=>q[0]).join(';'),7.75)}${s.anim('cy',points.map(q=>q[1]).join(';'),7.75)}</circle>`);
   // The busiest day gets a starburst beside its point.
   const at=days.findIndex(d=>d.count===peak),[px]=points[at],bx=n(px+(px>w/2?-52:52)),by=top+4;
   const star=Array.from({length:24},(_,i)=>{const r=i%2?24:36,a=i*Math.PI/12;return `${n(bx+r*Math.cos(a))},${n(by+r*Math.sin(a))}`;}).join(' ');

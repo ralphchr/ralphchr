@@ -4,8 +4,8 @@ const fs=require('node:fs');
 const path=require('node:path');
 const fonts=require('./font-outlines.json');
 const art=path.resolve(__dirname,'../../assets/rcverse');
-// Spider-Verse violet: violet sheets, violet-black blocks, pale lettering, pink and cyan accents.
-const C={violet:'#24154a',ink:'#120a29',paper:'#f6f1ff',soft:'#cdbfee',head:'#ff6fb0',accent:'#ff5ca2',pink:'#ff2f86',button:'#7c3aed',plate:'#17c9f2',lit:'#3d2485',deep:'#180d36',dot:'#a06bff',sky:'#7ee8ff',tint:'#5b30c8',blue:'#5aa0ff',teal:'#2fd3b0'};
+// Dark blue set: navy sheets, blue-black blocks, pale lettering, blue and cyan accents.
+const C={navy:'#101d45',ink:'#070d20',paper:'#eef4ff',soft:'#aebfe3',head:'#6cc6ff',accent:'#4f9dff',echo:'#2563eb',button:'#1d4ed8',plate:'#17c9f2',lit:'#1b3170',deep:'#080f28',dot:'#3f74d6',sky:'#9fe4ff',tint:'#16307f',blue:'#5aa0ff',teal:'#2fd3b0',warm:'#ffb454'};
 const esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('"','&quot;');
 const n=x=>+x.toFixed(2);
 // Comic halftone: dots thinning out from a top right corner, one path for each dot size.
@@ -118,7 +118,7 @@ class SVG{
   }
 
   // ---- the site's furniture ----
-  // A violet sheet with the cyan plate slipping out from under it: a diagonal fade, a pink bleed and halftone
+  // A navy sheet with the cyan plate slipping out from under it: a diagonal fade, a blue bleed and halftone
   // dots from the top right. No filters or blends, which stall the moving images. A side off the page stays square.
   sheet(x,y,w,h,{off,r=22,slip=8}={}){
     const shape=(dx,dy)=>{
@@ -127,13 +127,13 @@ class SVG{
     };
     const body=shape(0,0),clip=this.id('s');
     this.def(clip,`<clipPath id="${clip}"><path d="${body}"/></clipPath>`);
-    this.def('violet',`<linearGradient id="violet" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${C.lit}"/><stop offset=".5" stop-color="${C.violet}"/><stop offset="1" stop-color="${C.deep}"/></linearGradient>`);
-    this.def('bleed',`<radialGradient id="bleed" cx="1" cy="0" r="1"><stop offset="0" stop-color="${C.pink}" stop-opacity=".38"/><stop offset=".65" stop-color="${C.pink}" stop-opacity="0"/></radialGradient>`);
-    return `<path d="${shape(off==='right'?-slip:slip,5)}" fill="${C.plate}"/><path d="${body}" fill="url(#violet)"/><path d="${body}" fill="url(#bleed)"/><g clip-path="url(#${clip})">${halftone(x+w,y,Math.min(w*.45,h*1.1,300))}</g>`;
+    this.def('navy',`<linearGradient id="navy" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${C.lit}"/><stop offset=".5" stop-color="${C.navy}"/><stop offset="1" stop-color="${C.deep}"/></linearGradient>`);
+    this.def('bleed',`<radialGradient id="bleed" cx="1" cy="0" r="1"><stop offset="0" stop-color="${C.echo}" stop-opacity=".45"/><stop offset=".65" stop-color="${C.echo}" stop-opacity="0"/></radialGradient>`);
+    return `<path d="${shape(off==='right'?-slip:slip,5)}" fill="${C.plate}"/><path d="${body}" fill="url(#navy)"/><path d="${body}" fill="url(#bleed)"/><g clip-path="url(#${clip})">${halftone(x+w,y,Math.min(w*.45,h*1.1,300))}</g>`;
   }
-  // The button violet, lit from the top left.
+  // The button blue, lit from the top left.
   shine(){
-    this.def('shine',`<linearGradient id="shine" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#a66cff"/><stop offset="1" stop-color="#5a1fd0"/></linearGradient>`);
+    this.def('shine',`<linearGradient id="shine" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2f6bff"/><stop offset="1" stop-color="#17358f"/></linearGradient>`);
     return 'url(#shine)';
   }
   icon(spec,x,y,size,color){
@@ -181,13 +181,13 @@ class SVG{
     const block=[[36,48],[24,32],[12,16]].map(([dx,dy])=>use(`fill="${C.ink}" transform="translate(${dx} ${dy})"`)).join('')+use(`fill="${C.ink}" stroke="${C.ink}" stroke-width="70" stroke-linejoin="round"`);
     const inks=paths.map((_,i)=>use(`fill="url(#ink${tone??i})"`,`${id}-${i}`)).join('');
     const knock=this.jumps('translate',[[0,'0 0'],[start,'18 0'],[start+.109,'-24 8'],[start+.218,'12 -6'],[start+.33,'0 0']],CYCLE);
-    const svg=`<g transform="translate(${n(x)} ${n(y)}) scale(${+(size/1000).toFixed(5)}) rotate(${rotate} ${n(at/2)} ${n(-cap/2)})">${neon(C.plate,'-40 -12','-45 -14;-22 20;-45 -14','1;.55;1',10.4)}${neon(C.pink,'45 22','20 -12;48 24;20 -12','.5;1;.5',13.6)}<g>${block}${inks}${knock}</g>${this.animated?slices(C.plate,[[14,68,-110],[52,34,80],[30,62,-60]])+slices(C.pink,[[60,22,100],[22,66,-90],[74,12,60]]):''}</g>`;
+    const svg=`<g transform="translate(${n(x)} ${n(y)}) scale(${+(size/1000).toFixed(5)}) rotate(${rotate} ${n(at/2)} ${n(-cap/2)})">${neon(C.plate,'-40 -12','-45 -14;-22 20;-45 -14','1;.55;1',10.4)}${neon(C.echo,'45 22','20 -12;48 24;20 -12','.5;1;.5',13.6)}<g>${block}${inks}${knock}</g>${this.animated?slices(C.plate,[[14,68,-110],[52,34,80],[30,62,-60]])+slices(C.echo,[[60,22,100],[22,66,-90],[74,12,60]]):''}</g>`;
     return {svg,width,size};
   }
   // The page misprint: bands tear sideways into cyan and magenta for a moment, in step with the titles.
   misprint(w,h,delay=0){
     if(!this.animated)return '';
-    this.def('tear',`<linearGradient id="tear"><stop offset="0" stop-color="#00aeef" stop-opacity=".5"/><stop offset="1" stop-color="#ec008c" stop-opacity=".5"/></linearGradient>`);
+    this.def('tear',`<linearGradient id="tear"><stop offset="0" stop-color="#00aeef" stop-opacity=".5"/><stop offset="1" stop-color="#1d4ed8" stop-opacity=".5"/></linearGradient>`);
     const start=TEAR+delay;
     return [[.12,.035,46],[.41,.07,-60],[.66,.016,34],[.83,.045,-28]].map(([at,tall,dx])=>`<rect x="0" y="${n(h*at)}" width="${w}" height="${n(h*tall)}" fill="url(#tear)" opacity="0" style="mix-blend-mode:difference">${this.cuts('opacity',[[0,0],[start,1],[start+.3,0]],CYCLE)}${this.jumps('translate',[[0,`${dx} 0`],[start+.1,`${n(-dx*.6)} 0`],[start+.2,`${n(dx*.3)} 0`]],CYCLE)}</rect>`).join('');
   }
