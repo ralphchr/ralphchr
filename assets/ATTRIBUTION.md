@@ -2,7 +2,7 @@
 
 ## Design
 
-The README keeps the section order of the earlier version, dressed as the portfolio at https://ralphchr.vercel.app/: its city with the RC mascot, navy sheets over a cyan plate, and striped title lettering that tears. The banner is noon in GitHub's light theme and night in dark. Everything is a linked or plain SVG with descriptive alt text, so GitHub needs no custom CSS.
+The README keeps the section order of the earlier version, dressed as the portfolio at https://ralphchr.vercel.app/: its city with the RC mascot, violet sheets over a cyan plate, and striped title lettering that tears. The banner is noon in GitHub's light theme and night in dark. Everything is a linked or plain SVG with descriptive alt text, so GitHub needs no custom CSS.
 
 The text in the pages is copied into `scripts/lib/pages.cjs`. It does not follow the site automatically: when something changes, edit it there.
 
@@ -21,7 +21,7 @@ python scripts/extract-fonts.py
 
 - `day`, `night`, `phone-day` and `phone-night` are the site's city views without RC.
 - `*-rc.webp` is a strip of RC rendered alone (eight poses, then two glitch frames), and `*-rc-still.webp` is the first pose. `scenes.json` says where each one sits in its view.
-- `ink-rc.webp` and `ink-verse.webp` are the title stripes, recoloured here to the blue set.
+- `ink-rc.webp` and `ink-verse.webp` are the title stripes, recoloured here to the violet set.
 
 The capture was a one-off and is not scripted. To replace a view, keep `scenes.json` in step.
 

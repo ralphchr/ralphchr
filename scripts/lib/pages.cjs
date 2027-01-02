@@ -1,5 +1,5 @@
 // The README: the earlier profile's sections in their earlier order, dressed as the portfolio at
-// ralphchr.vercel.app, with RC in his city, navy sheets over the cyan plate, and title lettering that tears.
+// ralphchr.vercel.app, with RC in his city, violet sheets over the cyan plate, and title lettering that tears.
 const fs=require('node:fs');
 const path=require('node:path');
 const {SVG,C,n,scenes,CYCLE,TEAR}=require('./svg.cjs');
@@ -27,7 +27,7 @@ function figure(s,pose,x,y,height,sway){
   return `<g transform="translate(${n(x-(rc.x+left*rc.w)*k)} ${n(y-(rc.y+top*rc.h)*k)}) scale(${n(k)})">${s.swung(s.hero(pose),sway)}</g>`;
 }
 // The cyan and pink plates show behind some lettering for a moment, in step with the titles.
-const glitch=(s,draw,delay)=>s.animated?[[C.plate,-4],[C.echo,4]].map(([color,dx],i)=>`<g opacity="0" transform="translate(${dx} 0)">${draw(color)}${s.cuts('opacity',[[0,0],[TEAR+delay+i*.08,1],[TEAR+delay+.3,0]],CYCLE)}</g>`).join(''):'';
+const glitch=(s,draw,delay)=>s.animated?[[C.plate,-4],[C.pink,4]].map(([color,dx],i)=>`<g opacity="0" transform="translate(${dx} 0)">${draw(color)}${s.cuts('opacity',[[0,0],[TEAR+delay+i*.08,1],[TEAR+delay+.3,0]],CYCLE)}</g>`).join(''):'';
 // Lit for one beat out of `count`, in turn.
 const turn=(s,i,count,beat)=>s.cuts('opacity',i?[[0,0],[i*beat,1],[(i+1)*beat,0]]:[[0,1],[beat,0]],n(count*beat));
 const bob=(s,content,dx,dy,dur,begin=0)=>`<g>${content}${s.move('translate',`0 0;${dx} ${dy};0 0`,dur,{mode:'linear',begin})}</g>`;
@@ -45,8 +45,8 @@ function cover(mobile,animated,night){
   const bar=(y,height,edge)=>`<rect y="${y}" width="${w}" height="${height}" fill="${C.ink}"/><rect y="${edge}" width="${w}" height="5" fill="${C.plate}"/>`;
   const put=(text,x,y,size,options={})=>s.text(text,x,y,size,{font:'bold',color:C.paper,...options});
   s.add(s.scene(view,{w,h},mobile?[0,180,600,540]:[0,140,1280,512],{hero:false}));
-  // A blue wash so the sky matches the sheets. RC and the lettering go on top of it.
-  s.add(`<rect width="${w}" height="${h}" fill="${night?C.tint:C.button}" opacity="${night?.25:.45}"/>`);
+  // A violet wash so the sky matches the sheets. RC and the lettering go on top of it.
+  s.add(`<rect width="${w}" height="${h}" fill="${C.tint}" opacity="${night?.2:.36}"/>`);
   const side=mobile?22:40;
   s.add(bar(0,64,64),put('RC_',side,47,mobile?38:42,{font:'display'}),put('RALPH CHRISTIAN BORBON',side+(mobile?96:118),41,mobile?19:21),put('@RALPHCHR',w-side,41,mobile?19:21,{color:C.plate,align:'end'}));
   const linkTop=mobile?352:326;
@@ -117,10 +117,10 @@ function heading(key,mobile,animated){
   // with one rendered these headings at a frame a second.
   const [left,top,right,bottom]=POSE[pose],frame=scenes[pose].rc;
   const cx=n(x+((mid??(left+right)/2)-left)*frame.w*height/((bottom-top)*frame.h)),cy=mobile?100:96,radius=mobile?56:76;
-  const disc=`<circle cx="${n(cx+7)}" cy="${cy+5}" r="${radius}" fill="${C.echo}"/><circle cx="${cx}" cy="${cy}" r="${radius}" fill="${C.sky}"/>`;
+  const disc=`<circle cx="${n(cx+7)}" cy="${cy+5}" r="${radius}" fill="${C.pink}"/><circle cx="${cx}" cy="${cy}" r="${radius}" fill="${C.sky}"/>`;
   s.add(label(s,kicker,10,8,mobile?18:20),disc,drift?bob(s,rc,...drift):rc);
   s.add(s.inked(words,16,mobile?136:146,mobile?70:96,{delay,fit:mobile?444:900}).svg);
-  s.add(`<path d="M20 ${h-10}l${mobile?150:210} -4" stroke="${C.echo}" stroke-width="7" stroke-linecap="round"/>`);
+  s.add(`<path d="M20 ${h-10}l${mobile?150:210} -4" stroke="${C.pink}" stroke-width="7" stroke-linecap="round"/>`);
   return s.finish();
 }
 
