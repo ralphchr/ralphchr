@@ -4,7 +4,8 @@ const fs=require('node:fs');
 const path=require('node:path');
 const fonts=require('./font-outlines.json');
 const art=path.resolve(__dirname,'../../assets/rcverse');
-const C={ink:'#0e0d12',paper:'#f4f1ea',red:'#ef3340',redDeep:'#b3121f',button:'#c8102e',soft:'#4b4850',plate:'#17c9f2',pink:'#ff2f86',blue:'#1f4fc4',teal:'#0f6b66',lime:'#b9f22e'};
+// Spider-Verse violet: violet sheets, violet-black blocks, pale lettering, pink and cyan accents.
+const C={violet:'#24154a',ink:'#120a29',paper:'#f6f1ff',soft:'#cdbfee',head:'#ff6fb0',accent:'#ff5ca2',pink:'#ff2f86',button:'#7c3aed',plate:'#17c9f2',sky:'#7ee8ff',tint:'#5b30c8',blue:'#5aa0ff',teal:'#2fd3b0'};
 const esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('"','&quot;');
 const n=x=>+x.toFixed(2);
 // Scales and moves a glyph's absolute path commands, so a whole line merges into one shape.
@@ -36,7 +37,7 @@ class SVG{
   cap(font,size){return fonts[font].cap*size/1000;}
   measure(text,size,font='letter'){return [...String(text)].reduce((w,c)=>w+glyph(font,c)[0],0)*size/1000;}
   // max is the room available: overflowing it is a build error, not a clipped word.
-  text(text,x,y,size,{font='letter',color=C.ink,align='start',max,stroke,strokeWidth=0,extra=''}={}){
+  text(text,x,y,size,{font='letter',color=C.paper,align='start',max,stroke,strokeWidth=0,extra=''}={}){
     const width=this.measure(text,size,font);
     if(max&&width>max+.5)throw Error(`"${text}" is ${Math.ceil(width)} wide, only ${Math.floor(max)} fits`);
     if(align==='end')x-=width;else if(align==='middle')x-=width/2;
@@ -61,7 +62,7 @@ class SVG{
     return lines;
   }
   // Wrapped lines, one under the next. Returns the markup and the baseline after the last.
-  para(text,x,y,size,width,{leading=1.45,font='letter',color=C.ink}={}){
+  para(text,x,y,size,width,{leading=1.45,font='letter',color=C.paper}={}){
     const lines=Array.isArray(text)?text:this.wrap(text,size,width,font);
     return {svg:lines.map((line,i)=>this.text(line,x,y+i*size*leading,size,{font,color,max:width})).join(''),y:y+lines.length*size*leading};
   }
@@ -108,13 +109,13 @@ class SVG{
   }
 
   // ---- the site's furniture ----
-  // A sheet of paper or ink with the cyan plate slipping out from under it. A side that runs off the page stays square.
-  sheet(x,y,w,h,{ink=false,off,r=22,slip=8}={}){
+  // A violet sheet with the cyan plate slipping out from under it. A side that runs off the page stays square.
+  sheet(x,y,w,h,{off,r=22,slip=8}={}){
     const shape=(dx,dy)=>{
       const l=off==='left'?0:r,right=off==='right'?0:r,X=x+dx,Y=y+dy;
       return `M${n(X+l)} ${n(Y)}H${n(X+w-right)}Q${n(X+w)} ${n(Y)} ${n(X+w)} ${n(Y+right)}V${n(Y+h-right)}Q${n(X+w)} ${n(Y+h)} ${n(X+w-right)} ${n(Y+h)}H${n(X+l)}Q${n(X)} ${n(Y+h)} ${n(X)} ${n(Y+h-l)}V${n(Y+l)}Q${n(X)} ${n(Y)} ${n(X+l)} ${n(Y)}Z`;
     };
-    return `<path d="${shape(off==='right'?-slip:slip,5)}" fill="${C.plate}"/><path d="${shape(0,0)}" fill="${ink?C.ink:C.paper}"/>`;
+    return `<path d="${shape(off==='right'?-slip:slip,5)}" fill="${C.plate}"/><path d="${shape(0,0)}" fill="${C.violet}"/>`;
   }
   icon(spec,x,y,size,color){
     return `<svg x="${n(x)}" y="${n(y)}" width="${size}" height="${size}" viewBox="${spec.box||'0 0 24 24'}" color="${color}" fill="${spec.fill||'none'}"${spec.stroke?` stroke="${spec.stroke}" stroke-width="${spec.sw||2}" stroke-linecap="round" stroke-linejoin="round"`:''}>${spec.body}</svg>`;

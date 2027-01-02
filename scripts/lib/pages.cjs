@@ -1,5 +1,5 @@
 // The README: the earlier profile's sections in their earlier order, dressed as the portfolio at
-// ralphchr.vercel.app, with RC in his city, paper and ink over the cyan plate, and title lettering that tears.
+// ralphchr.vercel.app, with RC in his city, violet sheets over the cyan plate, and title lettering that tears.
 const fs=require('node:fs');
 const path=require('node:path');
 const {SVG,C,n,scenes,CYCLE,TEAR}=require('./svg.cjs');
@@ -51,7 +51,7 @@ function cover(mobile,animated,night){
   const url=mobile?'ralphchr.vercel.app':'https://ralphchr.vercel.app/';
   s.add(s.sheet(mobile?14:40,linkTop,mobile?570:1120,mobile?104:98),
     put('EXPLORE MY PORTFOLIO',mobile?38:72,linkTop+34,mobile?19:18,{color:C.soft}),
-    put(url,mobile?38:72,linkTop+(mobile?82:78),36,{color:C.ink,max:mobile?350:600}));
+    put(url,mobile?38:72,linkTop+(mobile?82:78),36,{color:C.paper,max:mobile?350:600}));
   if(!mobile)s.add(bob(s,s.chip('ENTER',1136,349,24,{icon:GO,anchor:'end'}).svg,6,0,1.6));
   const height=mobile?180:night?220:250,sits=night?(mobile?.9:.96):.64;
   s.add(figure(s,pose,mobile?400:night?750:740,n(linkTop-sits*height),height));
@@ -74,7 +74,7 @@ function slashed(s,items,x,y,size,room){
     svg+=s.text(item,cx,y,size,{color:C.soft,max:room});
     cx+=width;
     if(i<items.length-1){
-      if(cx+gap<x+room)svg+=s.text('/',cx+gap/2,y,size,{color:C.red,align:'middle'});
+      if(cx+gap<x+room)svg+=s.text('/',cx+gap/2,y,size,{color:C.accent,align:'middle'});
       cx+=gap;
     }
   });
@@ -92,7 +92,7 @@ function intro(mobile,animated){
   const words=s.para(LINE,x,106,mobile?27:30,room,{font:'bold'});
   const tags=slashed(s,INTERESTS,x,words.y+10,mobile?21:23,room);
   s.h=Math.ceil(tags.y+36);
-  s.add(s.sheet(4,4,w-16,s.h-14),`<rect x="${mobile?26:38}" y="30" width="7" height="${s.h-62}" rx="3.5" fill="${C.button}"/>`,glitch(s,draw,0),draw(C.redDeep),words.svg,tags.svg);
+  s.add(s.sheet(4,4,w-16,s.h-14),`<rect x="${mobile?26:38}" y="30" width="7" height="${s.h-62}" rx="3.5" fill="${C.accent}"/>`,glitch(s,draw,0),draw(C.head),words.svg,tags.svg);
   return s.finish();
 }
 
@@ -111,11 +111,11 @@ function heading(key,mobile,animated){
   const s=new SVG(w,h,words.join(' '),alt,animated);
   const [x,y,height]=mobile?at.phone:at.figure;
   const rc=figure(s,pose,x,y,height,sway);
-  // A paper sticker behind him, so the black hoodie reads on a dark page. No SVG filter here: an outline drawn
+  // A pale sticker behind him, so the black hoodie reads on a dark page. No SVG filter here: an outline drawn
   // with one rendered these headings at a frame a second.
   const [left,top,right,bottom]=POSE[pose],frame=scenes[pose].rc;
   const cx=n(x+((mid??(left+right)/2)-left)*frame.w*height/((bottom-top)*frame.h)),cy=mobile?100:96,radius=mobile?56:76;
-  const disc=`<circle cx="${n(cx+7)}" cy="${cy+5}" r="${radius}" fill="${C.plate}"/><circle cx="${cx}" cy="${cy}" r="${radius}" fill="${C.paper}"/>`;
+  const disc=`<circle cx="${n(cx+7)}" cy="${cy+5}" r="${radius}" fill="${C.pink}"/><circle cx="${cx}" cy="${cy}" r="${radius}" fill="${C.sky}"/>`;
   s.add(label(s,kicker,10,8,mobile?18:20),disc,drift?bob(s,rc,...drift):rc);
   s.add(s.inked(words,16,mobile?136:146,mobile?70:96,{delay,fit:mobile?444:900}).svg);
   s.add(`<path d="M20 ${h-10}l${mobile?150:210} -4" stroke="${C.pink}" stroke-width="7" stroke-linecap="round"/>`);
@@ -156,14 +156,14 @@ function projects(mobile,animated){
     const title=color=>s.text(name,x,y+(mobile?48:42),size,{font:'display',color,max:mobile?540:560});
     const stacked=chips(s,tech,mobile?x:640,y+(mobile?98:28),mobile?20:19,w-(mobile?x:640)-28);
     const height=mobile?stacked.bottom+16-y:94;
-    if(animated)body+=`<g opacity="0"><rect x="4" y="${n(y)}" width="${w-16}" height="${n(height)}" fill="${C.button}" opacity=".16"/><rect x="4" y="${n(y)}" width="9" height="${n(height)}" fill="${C.button}"/>${turn(s,i,PROJECTS.length,beat)}</g>`;
+    if(animated)body+=`<g opacity="0"><rect x="4" y="${n(y)}" width="${w-16}" height="${n(height)}" fill="${C.accent}" opacity=".16"/><rect x="4" y="${n(y)}" width="9" height="${n(height)}" fill="${C.accent}"/>${turn(s,i,PROJECTS.length,beat)}</g>`;
     body+=`<path d="M${x} ${n(y)}H${w-40}" stroke="${C.paper}" stroke-opacity=".16" stroke-width="2"/>`;
     body+=glitch(s,title,i*beat%(CYCLE-TEAR-.4))+title(C.paper);
     body+=s.text(domain.toUpperCase(),x,y+(mobile?84:78),mobile?19:16,{font:'bold',color:C.plate,max:mobile?540:560})+stacked.svg;
     y+=height;
   });
   s.h=Math.ceil(y+28);
-  s.add(s.sheet(4,4,w-16,s.h-14,{ink:true}),body);
+  s.add(s.sheet(4,4,w-16,s.h-14),body);
   return s.finish();
 }
 
@@ -187,7 +187,7 @@ function skills(mobile,animated){
     let bottom=y;
     TOOLS.slice(row,row+2).forEach(([title,list],column)=>{
       const left=lefts[column],text=title.toUpperCase();
-      body+=s.text(text,left,y+26,s.fit(text,30,room),{font:'display',color:C.redDeep});
+      body+=s.text(text,left,y+26,s.fit(text,30,room),{font:'display',color:C.head});
       list.forEach(([mark],i)=>{
         const x=left+(i%perRow)*(tile+gap),top=y+40+Math.floor(i/perRow)*(tile+gap);
         const shape=`x="${x}" y="${top}" width="${tile}" height="${tile}" rx="12"`;
@@ -220,7 +220,7 @@ function pursuits(mobile,animated){
     const width=mobile?284:286,room=width-34;
     const text=role.toUpperCase(),size=s.fit(text,mobile?32:34,room);
     const title=color=>s.text(text,x+18,y+52,size,{font:'display',color});
-    let card=s.sheet(x,y,width,120,{r:16,slip:6})+glitch(s,title,i*.3)+title(C.redDeep);
+    let card=s.sheet(x,y,width,120,{r:16,slip:6})+glitch(s,title,i*.3)+title(C.head);
     if(place)card+=s.para(place,x+18,y+84,17,room,{leading:1.3,font:'bold',color:C.soft}).svg;
     s.add(bob(s,card,0,-4,2.8,-i*.7));
   });
@@ -232,7 +232,7 @@ function stamp(animated,title,handle,delay){
   const s=new SVG(268,88,title+': '+handle,title+': '+handle,animated);
   const icon=title==='Gmail'?icons.email:icons.socials[title],name=title.toUpperCase();
   const draw=color=>s.text(name,84,40,29,{font:'display',color});
-  const face=`<rect x="12" y="9" width="252" height="76" rx="16" fill="${C.plate}"/><rect x="4" y="4" width="252" height="76" rx="16" fill="${C.button}"/>${s.icon(icon,22,26,32,C.paper)}<rect x="72" y="9" width="179" height="66" rx="12" fill="${C.ink}"/>${glitch(s,draw,delay)}${draw(C.paper)}${s.text(handle,84,64,s.fit(handle,15,158,'letter'),{color:'#d9d5df'})}`;
+  const face=`<rect x="12" y="9" width="252" height="76" rx="16" fill="${C.plate}"/><rect x="4" y="4" width="252" height="76" rx="16" fill="${C.button}"/>${s.icon(icon,22,26,32,C.paper)}<rect x="72" y="9" width="179" height="66" rx="12" fill="${C.ink}"/>${glitch(s,draw,delay)}${draw(C.paper)}${s.text(handle,84,64,s.fit(handle,15,158,'letter'),{color:C.soft})}`;
   s.add(bob(s,face,0,-3,2.4,-delay));
   return s.finish();
 }
