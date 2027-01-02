@@ -45,6 +45,8 @@ function cover(mobile,animated,night){
   const bar=(y,height,edge)=>`<rect y="${y}" width="${w}" height="${height}" fill="${C.ink}"/><rect y="${edge}" width="${w}" height="5" fill="${C.plate}"/>`;
   const put=(text,x,y,size,options={})=>s.text(text,x,y,size,{font:'bold',color:C.paper,...options});
   s.add(s.scene(view,{w,h},mobile?[0,180,600,540]:[0,140,1280,512],{hero:false}));
+  // A violet wash so the sky matches the sheets. RC and the lettering go on top of it.
+  s.add(`<rect width="${w}" height="${h}" fill="${C.tint}" opacity="${night?.2:.36}"/>`);
   const side=mobile?22:40;
   s.add(bar(0,64,64),put('RC_',side,47,mobile?38:42,{font:'display'}),put('RALPH CHRISTIAN BORBON',side+(mobile?96:118),41,mobile?19:21),put('@RALPHCHR',w-side,41,mobile?19:21,{color:C.plate,align:'end'}));
   const linkTop=mobile?352:326;
