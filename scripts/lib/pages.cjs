@@ -234,7 +234,7 @@ function stamp(animated,title,handle,delay){
   const s=new SVG(268,88,title+': '+handle,title+': '+handle,animated);
   const icon=title==='Gmail'?icons.email:icons.socials[title],name=title.toUpperCase();
   const draw=color=>s.text(name,84,40,29,{font:'display',color});
-  const face=`<rect x="12" y="9" width="252" height="76" rx="16" fill="${C.plate}"/><rect x="4" y="4" width="252" height="76" rx="16" fill="${C.button}"/>${s.icon(icon,22,26,32,C.paper)}<rect x="72" y="9" width="179" height="66" rx="12" fill="${C.ink}"/>${glitch(s,draw,delay)}${draw(C.paper)}${s.text(handle,84,64,s.fit(handle,15,158,'letter'),{color:C.soft})}`;
+  const face=`<rect x="12" y="9" width="252" height="76" rx="16" fill="${C.plate}"/><rect x="4" y="4" width="252" height="76" rx="16" fill="${s.shine()}"/>${s.icon(icon,22,26,32,C.paper)}<rect x="72" y="9" width="179" height="66" rx="12" fill="${C.ink}"/>${glitch(s,draw,delay)}${draw(C.paper)}${s.text(handle,84,64,s.fit(handle,15,158,'letter'),{color:C.soft})}`;
   s.add(bob(s,face,0,-3,2.4,-delay));
   return s.finish();
 }

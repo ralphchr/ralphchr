@@ -5,9 +5,18 @@ const path=require('node:path');
 const fonts=require('./font-outlines.json');
 const art=path.resolve(__dirname,'../../assets/rcverse');
 // Spider-Verse violet: violet sheets, violet-black blocks, pale lettering, pink and cyan accents.
-const C={violet:'#24154a',ink:'#120a29',paper:'#f6f1ff',soft:'#cdbfee',head:'#ff6fb0',accent:'#ff5ca2',pink:'#ff2f86',button:'#7c3aed',plate:'#17c9f2',sky:'#7ee8ff',tint:'#5b30c8',blue:'#5aa0ff',teal:'#2fd3b0'};
+const C={violet:'#24154a',ink:'#120a29',paper:'#f6f1ff',soft:'#cdbfee',head:'#ff6fb0',accent:'#ff5ca2',pink:'#ff2f86',button:'#7c3aed',plate:'#17c9f2',lit:'#3d2485',deep:'#180d36',dot:'#a06bff',sky:'#7ee8ff',tint:'#5b30c8',blue:'#5aa0ff',teal:'#2fd3b0'};
 const esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('"','&quot;');
 const n=x=>+x.toFixed(2);
+// Comic halftone: dots thinning out from a top right corner, one path for each dot size.
+function halftone(right,top,reach){
+  const step=13,sizes={};
+  for(let row=0;row*step<reach;row++)for(let col=0;col*step<reach;col++){
+    const dx=col*step+(row%2?step:step/2),dy=row*step+step/2,width=Math.round(16*(1-Math.hypot(dx,dy)/reach))/2;
+    if(width>=1)sizes[width]=(sizes[width]||'')+`M${n(right-dx)} ${n(top+dy)}h.01`;
+  }
+  return `<g fill="none" stroke="${C.dot}" stroke-opacity=".45" stroke-linecap="round">${Object.entries(sizes).map(([width,d])=>`<path d="${d}" stroke-width="${width}"/>`).join('')}</g>`;
+}
 // Scales and moves a glyph's absolute path commands, so a whole line merges into one shape.
 const place=(d,scale,dx)=>d.replace(/([MLQCHV])([^MLQCHVZ]*)/g,(_,command,list)=>command+list.trim().split(/\s+/).map((v,i)=>Math.round(v*scale+(command==='H'||(command!=='V'&&i%2===0)?dx:0))).join(' '));
 function glyph(font,c){
@@ -109,13 +118,23 @@ class SVG{
   }
 
   // ---- the site's furniture ----
-  // A violet sheet with the cyan plate slipping out from under it. A side that runs off the page stays square.
+  // A violet sheet with the cyan plate slipping out from under it: a diagonal fade, a pink bleed and halftone
+  // dots from the top right. No filters or blends, which stall the moving images. A side off the page stays square.
   sheet(x,y,w,h,{off,r=22,slip=8}={}){
     const shape=(dx,dy)=>{
       const l=off==='left'?0:r,right=off==='right'?0:r,X=x+dx,Y=y+dy;
       return `M${n(X+l)} ${n(Y)}H${n(X+w-right)}Q${n(X+w)} ${n(Y)} ${n(X+w)} ${n(Y+right)}V${n(Y+h-right)}Q${n(X+w)} ${n(Y+h)} ${n(X+w-right)} ${n(Y+h)}H${n(X+l)}Q${n(X)} ${n(Y+h)} ${n(X)} ${n(Y+h-l)}V${n(Y+l)}Q${n(X)} ${n(Y)} ${n(X+l)} ${n(Y)}Z`;
     };
-    return `<path d="${shape(off==='right'?-slip:slip,5)}" fill="${C.plate}"/><path d="${shape(0,0)}" fill="${C.violet}"/>`;
+    const body=shape(0,0),clip=this.id('s');
+    this.def(clip,`<clipPath id="${clip}"><path d="${body}"/></clipPath>`);
+    this.def('violet',`<linearGradient id="violet" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${C.lit}"/><stop offset=".5" stop-color="${C.violet}"/><stop offset="1" stop-color="${C.deep}"/></linearGradient>`);
+    this.def('bleed',`<radialGradient id="bleed" cx="1" cy="0" r="1"><stop offset="0" stop-color="${C.pink}" stop-opacity=".38"/><stop offset=".65" stop-color="${C.pink}" stop-opacity="0"/></radialGradient>`);
+    return `<path d="${shape(off==='right'?-slip:slip,5)}" fill="${C.plate}"/><path d="${body}" fill="url(#violet)"/><path d="${body}" fill="url(#bleed)"/><g clip-path="url(#${clip})">${halftone(x+w,y,Math.min(w*.45,h*1.1,300))}</g>`;
+  }
+  // The button violet, lit from the top left.
+  shine(){
+    this.def('shine',`<linearGradient id="shine" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#a66cff"/><stop offset="1" stop-color="#5a1fd0"/></linearGradient>`);
+    return 'url(#shine)';
   }
   icon(spec,x,y,size,color){
     return `<svg x="${n(x)}" y="${n(y)}" width="${size}" height="${size}" viewBox="${spec.box||'0 0 24 24'}" color="${color}" fill="${spec.fill||'none'}"${spec.stroke?` stroke="${spec.stroke}" stroke-width="${spec.sw||2}" stroke-linecap="round" stroke-linejoin="round"`:''}>${spec.body}</svg>`;
@@ -124,7 +143,7 @@ class SVG{
   chip(label,x,y,size,{icon,tone='red',font='display',anchor='start'}={}){
     const h=n(size*2.2),block=icon?h:0,pad=size*.7,w=n(block+this.measure(label,size,font)+pad*2+4);
     if(anchor==='end')x-=w;
-    const [outer,inner,words]=tone==='red'?[C.button,C.ink,C.paper]:[C.ink,C.paper,C.ink];
+    const [outer,inner,words]=tone==='red'?[this.shine(),C.ink,C.paper]:[C.ink,C.paper,C.ink];
     const left=x+(block||4);
     const picture=icon?this.icon(icon,x+h*.27,y+h*.27,n(h*.46),C.paper):'';
     const svg=`<rect x="${n(x)}" y="${n(y)}" width="${w}" height="${h}" rx="${n(h*.22)}" fill="${outer}"/>${picture}<rect x="${n(left)}" y="${n(y+4)}" width="${n(x+w-left-4)}" height="${n(h-8)}" rx="${n(h*.17)}" fill="${inner}"/>${this.text(label,left+(x+w-left-4)/2,y+h/2+this.cap(font,size)/2,size,{font,color:words,align:'middle'})}`;
